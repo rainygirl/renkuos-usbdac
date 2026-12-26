@@ -818,43 +818,30 @@ DisconnectMixerFromNode(BMediaRoster* r, media_node_id targetNodeId)
 	if (targetNodeId < 0)
 		return;
 	media_node mixer;
-	if (r->GetAudioMixer(&mixer) != B_OK) {
-		printf("[watch]   detach: GetAudioMixer failed\n");
+	if (r->GetAudioMixer(&mixer) != B_OK)
 		return;
-	}
 	media_node target;
-	status_t nfErr = r->GetNodeFor(targetNodeId, &target);
-	if (nfErr != B_OK) {
-		printf("[watch]   detach: GetNodeFor(id=%" B_PRId32 "): %s "
-			"(zombie already gone)\n", targetNodeId, strerror(nfErr));
+	if (r->GetNodeFor(targetNodeId, &target) != B_OK) {
+		// Node already fully gone — nothing to tear down.
 		r->ReleaseNode(mixer);
 		return;
 	}
 	media_input inputs[8];
 	int32 count = 0;
-	status_t giErr = r->GetConnectedInputsFor(target, inputs, 8, &count);
-	if (giErr != B_OK) {
-		printf("[watch]   detach: GetConnectedInputsFor(id=%" B_PRId32
-			"): %s\n", targetNodeId, strerror(giErr));
-	} else {
-		printf("[watch]   detach: id=%" B_PRId32 " has %" B_PRId32
-			" connected input(s), mixer.port=%" B_PRId32 "\n",
-			targetNodeId, count, (int32)mixer.port);
+	if (r->GetConnectedInputsFor(target, inputs, 8, &count) == B_OK) {
 		for (int32 i = 0; i < count; i++) {
-			printf("[watch]     input[%" B_PRId32 "] source.port=%"
-				B_PRId32 " source.id=%" B_PRId32 "\n",
-				i, (int32)inputs[i].source.port, inputs[i].source.id);
 			// Only tear down connections whose source is the system
 			// mixer. A direct producer→output connection (if any
 			// app made one) must be left alone.
-			if (inputs[i].source.port != mixer.port) {
-				printf("[watch]       -> skip (not mixer)\n");
+			if (inputs[i].source.port != mixer.port)
 				continue;
-			}
 			status_t dErr = r->Disconnect(mixer.node, inputs[i].source,
 				target.node, inputs[i].destination);
-			printf("[watch]       -> Disconnect: %s\n",
-				dErr == B_OK ? "OK" : strerror(dErr));
+			if (dErr != B_OK) {
+				fprintf(stderr,
+					"[watch] Disconnect(mixer->id=%" B_PRId32 "): %s\n",
+					targetNodeId, strerror(dErr));
+			}
 		}
 	}
 	r->ReleaseNode(target);
@@ -904,8 +891,6 @@ static status_t
 SwitchOutputWithReneg(BMediaRoster* r, const media_node& target,
 	const char* tag, media_node_id previousNodeId = -1)
 {
-	printf("[watch] switching to %s (id=%" B_PRId32 ", prev=id=%"
-		B_PRId32 ")\n", tag, target.node, previousNodeId);
 	if (previousNodeId != -1 && previousNodeId != target.node)
 		DisconnectMixerFromNode(r, previousNodeId);
 
