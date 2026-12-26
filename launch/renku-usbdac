@@ -1,0 +1,10 @@
+# renku-usbdac — Haiku launch_daemon job.
+#
+# Keeps the default audio output pointed at a USB DAC whenever one is
+# plugged in, and falls back to the internal codec when the DAC is
+# unplugged. Depends on the media_server being up; if it is not yet,
+# the tool itself reports the error and polls again in a few seconds.
+
+job x-vnd.rainygirl-renku-usbdac-watch {
+	launch /boot/home/config/non-packaged/bin/renku-usbdac watch
+}
