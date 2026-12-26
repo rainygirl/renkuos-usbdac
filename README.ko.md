@@ -130,15 +130,15 @@ Haiku의 시스템 오디오 믹서는 BParameterWeb에 **샘플레이트 선택
   필요하며 본 도구의 범위를 벗어납니다.
 - Dell Chromebook 3110 에서 뽑았을 때 내장 스피커로 자연스럽게
   이어지려면 `renkuos-chromebook-3110-patch` 의
-  [`0008-sof-release-the-DAI-on-PCM_FREE`](https://github.com/rainygirl/renkuos-chromebook-3110-patch/blob/main/patches/0008-sof-release-the-DAI-on-PCM_FREE-so-the-speaker-works.patch)
-  패치가 적용되어 있어야 합니다. 그 패치가 없으면 SOF 드라이버가
-  close 시 `PCM_FREE` 만 보내고 SSP1 DAI 는 이전 스트림에 묶인 채로
-  남아, 다음 `STREAM_TRIG_START` 가 `-16 (EBUSY)` 후 영구적으로
-  `-22 (EINVAL)` 로 거부됩니다 — 믹서가 한 번이라도 재연결되면 내장
-  스피커가 영원히 못 나옵니다. 패치는 Linux 가 하는 것처럼
-  `PCM_FREE` 뒤에 `DAI_CONFIG(HW_FREE)` 를 함께 보내 커널 수준에서
-  해결합니다. 패치가 아직 설치되지 않은 상태에서 USB DAC 꽂았다
-  뺀 뒤 내장 스피커가 나오지 않으면 재부팅이 임시 우회입니다.
+  [`0008-sof-release-the-DAI-on-every-pcm-stop`](https://github.com/rainygirl/renkuos-chromebook-3110-patch/blob/main/patches/0008-sof-release-the-DAI-on-every-pcm-stop-so-the-speaker.patch)
+  패치가 적용되어 있어야 합니다. 그 패치가 없으면 `media_server` 가
+  쓰는 stop 경로에서 SOF 드라이버가 `TRIGGER_STOP` 만 보내 SSP1 이
+  이전 스트림에 묶인 채로 남고, 다음 `STREAM_TRIG_START` 가
+  `-16 (EBUSY)` 후 영구적으로 `-22 (EINVAL)` 로 거부됩니다 —
+  믹서가 한 번이라도 재연결되면 내장 스피커가 영원히 못 나옵니다.
+  패치는 Linux 의 hw_params / hw_free 쌍을 커널 수준에서 미러링해
+  해결합니다. 패치가 아직 설치되지 않은 상태에서 USB DAC 꽂았다 뺀
+  뒤 내장 스피커가 나오지 않으면 재부팅이 임시 우회입니다.
 
 ## 구성
 

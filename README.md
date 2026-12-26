@@ -141,16 +141,16 @@ out of scope here.
   (`formats 0x80000000 are not supported`). That is a kernel-driver
   patch, also out of scope here.
 - Seamless unplug on the Dell Chromebook 3110 depends on patch
-  [`0008-sof-release-the-DAI-on-PCM_FREE`](https://github.com/rainygirl/renkuos-chromebook-3110-patch/blob/main/patches/0008-sof-release-the-DAI-on-PCM_FREE-so-the-speaker-works.patch)
-  in `renkuos-chromebook-3110-patch`. Without it, the SOF driver only
-  sends `PCM_FREE` on close and leaves the SSP1 DAI bound to the
-  freed stream, so the next `STREAM_TRIG_START` returns `-16` (EBUSY)
-  followed by a permanent `-22` (EINVAL) — the internal speaker
-  never comes back after the mixer has reconnected it once. The
-  patch pairs `PCM_FREE` with `DAI_CONFIG(HW_FREE)` the way Linux
-  does and fixes it at the kernel level. If audio from the internal
-  speaker stops working after a USB DAC plug / unplug cycle and the
-  patch is not yet installed, a reboot is the workaround.
+  [`0008-sof-release-the-DAI-on-every-pcm-stop`](https://github.com/rainygirl/renkuos-chromebook-3110-patch/blob/main/patches/0008-sof-release-the-DAI-on-every-pcm-stop-so-the-speaker.patch)
+  in `renkuos-chromebook-3110-patch`. Without it the SOF driver only
+  sends `TRIGGER_STOP` on the stop path `media_server` uses, SSP1
+  stays bound to the just-stopped stream, and the next
+  `STREAM_TRIG_START` returns `-16` (EBUSY) then permanently
+  `-22` (EINVAL) — the internal speaker never comes back after the
+  mixer has reconnected it once. The patch mirrors Linux's
+  hw_params / hw_free pairing at the kernel level. If audio from the
+  internal speaker stops working after a USB DAC plug / unplug cycle
+  and the patch is not yet installed, a reboot is the workaround.
 
 ## Layout
 
